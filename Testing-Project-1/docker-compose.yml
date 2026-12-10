@@ -1,0 +1,13 @@
+# Optional: run Postgres in Docker instead of a local install.
+#   docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cinebook
+      POSTGRES_PASSWORD: cinebook
+      POSTGRES_DB: cinebook
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:
