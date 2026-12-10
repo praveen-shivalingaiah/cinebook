@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="Dune: Part Three poster">
+  <!-- Original artwork for CineBook (not the official poster). -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0b05"/>
+      <stop offset="0.45" stop-color="#7c2d12"/>
+      <stop offset="0.75" stop-color="#ea580c"/>
+      <stop offset="1" stop-color="#fdba74"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff7ed"/>
+      <stop offset="0.6" stop-color="#fed7aa"/>
+      <stop offset="1" stop-color="#fed7aa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a3412"/><stop offset="1" stop-color="#431407"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a1d0a"/><stop offset="1" stop-color="#1c0a04"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#sky)"/>
+  <circle cx="250" cy="250" r="120" fill="url(#sun)" opacity="0.9"/>
+  <circle cx="130" cy="190" r="34" fill="#ffedd5" opacity="0.55"/>
+  <!-- dunes -->
+  <path d="M0 360 C 90 320, 170 330, 240 355 S 360 380, 400 350 L400 600 L0 600Z" fill="url(#dune1)"/>
+  <path d="M0 430 C 120 390, 210 420, 280 410 S 380 395, 400 405 L400 600 L0 600Z" fill="url(#dune2)"/>
+  <path d="M0 430 C 120 390, 210 420, 280 410" stroke="#fdba74" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+  <!-- lone figure on the ridge -->
+  <g transform="translate(212 336)" fill="#0c0502">
+    <path d="M0 22 L3 6 Q4 0 7 0 Q10 0 11 6 L14 22 L10 22 L9 34 L5 34 L4 22Z"/>
+    <circle cx="7" cy="-3" r="3.5"/>
+    <path d="M7 4 L-6 30 L-4 31 L8 8Z" opacity="0.8"/>
+  </g>
+  <!-- long shadow -->
+  <path d="M219 370 L120 392 L122 395 L222 372Z" fill="#000" opacity="0.35"/>
+  <rect y="380" width="400" height="220" fill="url(#fade)"/>
+  <text x="200" y="490" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="76" letter-spacing="22" fill="#ffedd5">DUNE</text>
+  <text x="200" y="526" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" letter-spacing="9" fill="#fdba74">PART THREE</text>
+  <line x1="150" y1="546" x2="250" y2="546" stroke="#fdba74" stroke-opacity="0.5"/>
+  <text x="200" y="570" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="5" fill="#fed7aa">18 DECEMBER</text>
+</svg>
