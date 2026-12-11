@@ -77,7 +77,7 @@ func (s *Store) Authenticate(ctx context.Context, email, password string) (User,
 	err := s.db.QueryRow(ctx, `SELECT id, name, email, created_at, password_hash FROM users WHERE email = $1`,
 		normalizeEmail(email)).Scan(&u.ID, &u.Name, &u.Email, &u.CreatedAt, &hash)
 	if errors.Is(err, pgx.ErrNoRows) {
-		bcrypt.CompareHashAndPassword(dummyHash, []byte(password))
+		_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(password))
 		return User{}, ErrBadCredentials
 	} else if err != nil {
 		return User{}, err

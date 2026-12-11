@@ -12,8 +12,13 @@ Backend (run from `backend/`; it reads `.env` from the current directory):
 go run .                               # API on :8080; migrates + seeds the DB on startup
 go test -race ./...                    # all tests (needs Postgres, see below)
 go test -race -run TestWebhook ./...   # single test / pattern
-go vet ./... && gofmt -l .             # no other linter is configured
+go vet ./... && gofmt -l .
+golangci-lint run ./...                # config: ../.golangci.yml (shared with e2e/); v2.x
 ```
+
+End-to-end (`e2e/`, its own stdlib-only Go module): drives a running server over HTTP through catalogue → sign-up → hold → pay (verify and webhook paths) → cancel, while serving a fake Razorpay API on :9100. Start the server against a scratch DB with `RAZORPAY_KEY_ID=rzp_test_e2e RAZORPAY_KEY_SECRET=e2e_secret RAZORPAY_WEBHOOK_SECRET=e2e_webhook_secret RAZORPAY_API_BASE=http://127.0.0.1:9100/v1` (plus `STATIC_DIR=../frontend/dist` to check the frontend, or pass `-frontend=false`), then `cd e2e && go run . -base http://localhost:8080`. It needs a DB with free seats, so don't point it at real data.
+
+CI/CD: `.github/workflows/cinebook.yml` at the **outer repo root** runs lint, `go test -race` (fails on any SKIP), and the frontend build in parallel; then builds the Docker image (`Dockerfile` here) and runs the e2e driver against it; on `main` it pushes `ghcr.io/<owner>/cinebook:{latest,sha-…}`.
 
 Frontend (run from `frontend/`; Node is installed via nvm, so `export PATH="$HOME/.nvm/versions/node/v22.22.2/bin:$PATH"` if `npm` is missing):
 
@@ -22,7 +27,7 @@ npm run dev     # :5173, proxies /api to :8080 (override with API_URL=http://loc
 npm run build   # the only frontend check; there are no frontend tests or lint
 ```
 
-Postgres: Homebrew `postgresql@15` (`brew services start postgresql@15`), databases `cinebook` (app) and `cinebook_test` (tests), or `docker compose up -d` at this folder's root. Config: `DATABASE_URL`, `TEST_DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `PORT` (see `backend/.env.example`). Without Razorpay keys the server runs, but `POST /api/bookings` returns 503.
+Postgres: Homebrew `postgresql@15` (`brew services start postgresql@15`), databases `cinebook` (app) and `cinebook_test` (tests), or `docker compose up -d` at this folder's root. Config: `DATABASE_URL`, `TEST_DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `COOKIE_SECURE`, `ALLOWED_ORIGINS`, `PORT`, `STATIC_DIR`, `RAZORPAY_API_BASE` (tests/e2e only) (see `backend/.env.example`). Without Razorpay keys the server runs, but `POST /api/bookings` returns 503.
 
 Tests **skip** (rather than fail) when the test DB is unreachable, so check the `-v` output for `SKIP`. Each test TRUNCATEs every table in `cinebook_test` and re-seeds it, so tests must not run in parallel. Payment tests run against an in-process fake Razorpay (`fakeRazorpay` in `payments_test.go`), not the real API.
 
@@ -31,6 +36,7 @@ Tests **skip** (rather than fail) when the test DB is unreachable, so check the 
 Backend is a single `package main` using the standard library `net/http` (Go 1.22+ method/path patterns) plus `pgx/v5`. No ORM, no web framework.
 
 - **`handlers.go`**: route table, error→status mapping in `writeError` (add a case there for any new sentinel error), CORS. **`auth.go`**: users, sessions, `requireAuth` middleware, login throttling. **`payments.go`**: booking/checkout/verify/cancel/webhook handlers and `finalize`. **`worker.go`**: webhook event worker and periodic jobs. **`store.go`**: all SQL. **`seed.go`**: catalogue + show generation. **`razorpay.go`**: minimal REST client + HMAC checks.
+- **`static.go`**: when `STATIC_DIR` is set (the Docker image sets it), serves the built frontend at `/` with an `index.html` fallback for client-side routes; unknown `/api/` paths stay JSON 404.
 - **Migrations**: `backend/migrations/NNN_*.sql`, embedded and applied in order at startup (`db.go`), tracked in `schema_migrations`. Add a new numbered file; never edit an applied one.
 - **Time**: `Store.now` is injected so tests control the clock. Use `s.now()` (not `time.Now()` or SQL `now()`) for anything compared with holds and show times. Dates are in server-local time.
 

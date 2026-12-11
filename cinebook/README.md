@@ -173,3 +173,14 @@ cd backend && go test -race ./...
 
 - All movies and theatres are fictional seed data.
 - No password reset or email verification yet.
+
+## Docker & CI/CD
+
+`docker build -t cinebook .` builds a single image: the Go API plus the built frontend, served on
+port 8080. Run it with `DATABASE_URL`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`,
+`RAZORPAY_WEBHOOK_SECRET` and `COOKIE_SECURE=true` (behind HTTPS).
+
+GitHub Actions (`.github/workflows/cinebook.yml` in the repo root) runs on every push and PR
+that touches `cinebook/`: golangci-lint, Go tests against Postgres, the frontend build, and an
+end-to-end booking flow (`e2e/`) against the Docker image with a fake Razorpay. Pushes to `main`
+then publish `ghcr.io/<owner>/cinebook:latest`.

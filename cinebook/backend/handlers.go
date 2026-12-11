@@ -15,6 +15,8 @@ type API struct {
 	events   *EventWorker
 	payLocks keyedMutex
 	logins   loginLimiter
+
+	staticDir string // built frontend to serve at /, if set (STATIC_DIR)
 }
 
 func (a *API) Routes() http.Handler {
@@ -48,6 +50,10 @@ func (a *API) Routes() http.Handler {
 
 	// Server-to-server from Razorpay (authenticated by signature, not session).
 	mux.HandleFunc("POST /api/payments/webhook", a.webhook)
+
+	if a.staticDir != "" {
+		mux.Handle("GET /", spaHandler(a.staticDir))
+	}
 	return withCORS(withLogging(mux))
 }
 
@@ -176,7 +182,7 @@ func writeError(w http.ResponseWriter, err error) {
 
 func withLogging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Printf("%s %s", r.Method, r.URL.RequestURI())
+		log.Printf("%s %q", r.Method, r.URL.RequestURI()) // #nosec G706 -- %q escapes control characters
 		next.ServeHTTP(w, r)
 	})
 }

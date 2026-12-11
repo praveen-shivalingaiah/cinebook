@@ -1,0 +1,36 @@
+version: "2"
+
+linters:
+  # The "standard" set (errcheck, govet, ineffassign, staticcheck, unused) plus
+  # checks that catch real bugs in an HTTP + database service.
+  enable:
+    - bodyclose      # unclosed HTTP response bodies
+    - errorlint      # errors compared with == instead of errors.Is/As
+    - gosec          # common security mistakes
+    - misspell
+    - noctx          # HTTP requests / queries without a context
+    - rowserrcheck   # missing rows.Err() checks
+    - sqlclosecheck
+    - unconvert
+  settings:
+    errcheck:
+      exclude-functions:
+        - (net/http.ResponseWriter).Write
+        - (*encoding/json.Encoder).Encode
+        - (github.com/jackc/pgx/v5.Tx).Rollback   # deferred rollback after commit is a no-op
+        - (github.com/jackc/pgx/v5.BatchResults).Close
+    gosec:
+      excludes:
+        - G104 # unhandled errors: errcheck already covers this
+        - G124 # cookie Secure flag is set dynamically (secureCookies), which gosec can't see
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # Tests build fixtures with fixed inputs; skip security and errcheck noise there.
+      - path: _test\.go
+        linters: [gosec, errcheck, noctx, bodyclose]
+
+formatters:
+  enable:
+    - gofmt

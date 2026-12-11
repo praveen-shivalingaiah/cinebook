@@ -38,7 +38,7 @@ func main() {
 	}
 	log.Printf("catalogue ready (%s)", time.Since(started).Round(time.Millisecond))
 
-	api := &API{store: NewStore(db, time.Now, holdDuration)}
+	api := &API{store: NewStore(db, time.Now, holdDuration), staticDir: os.Getenv("STATIC_DIR")}
 
 	keyID, secret := os.Getenv("RAZORPAY_KEY_ID"), os.Getenv("RAZORPAY_KEY_SECRET")
 	if keyID != "" && secret != "" {
@@ -78,7 +78,7 @@ func main() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		srv.Shutdown(shutdownCtx)
+		_ = srv.Shutdown(shutdownCtx)
 	}()
 	log.Printf("CineBook API listening on %s", srv.Addr)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
@@ -96,7 +96,7 @@ func listenAddr() string {
 // loadDotEnv reads KEY=VALUE lines from path into the environment without
 // overriding variables that are already set. A missing file is fine.
 func loadDotEnv(path string) {
-	f, err := os.Open(path)
+	f, err := os.Open(path) // #nosec G304 -- path is the fixed ".env" name, not user input
 	if err != nil {
 		return
 	}

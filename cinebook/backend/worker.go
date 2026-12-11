@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"time"
 
@@ -67,7 +68,7 @@ func (w *EventWorker) ProcessNext(ctx context.Context) (bool, error) {
 			WHERE processed_at IS NULL AND next_attempt_at <= now() AND attempts < $1
 			ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1)
 		RETURNING id, payload`, maxEventAttempts).Scan(&id, &payload)
-	if err == pgx.ErrNoRows {
+	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	} else if err != nil {
 		return false, err

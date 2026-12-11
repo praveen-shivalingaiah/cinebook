@@ -86,7 +86,7 @@ const showWindowDays = 14 // shows are bookable up to two weeks ahead
 func rngFor(key string) *rand.Rand {
 	h := fnv.New64a()
 	h.Write([]byte(key))
-	return rand.New(rand.NewSource(int64(h.Sum64())))
+	return rand.New(rand.NewSource(int64(h.Sum64()))) // #nosec G404 G115 -- deterministic seed (wraparound intended), not security-sensitive
 }
 
 func theatreID(cityID string, i int) string { return fmt.Sprintf("%s-t%d", cityID, i+1) }
